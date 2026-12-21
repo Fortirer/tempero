@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tempero sistema para restaurantes</title>
+<meta name="claude:search" content="Landing page de um software de gestão para restaurantes, com PDV, delivery, cardápio digital, comandas por garçom, estoque e financeiro. O visitante conhece as funcionalidades, compara planos, lê perguntas frequentes e pede uma demonstração por formulário. Visual quente em amarelo açafrão e vermelho tomate, com um painel de pedidos ilustrado no topo, parecido com sites de SaaS para food service.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16110d);
+--ink:light-dark(#1d1612,#f6efe7);
+--mute:light-dark(#5e534b,#bfb2a6);
+--sun:light-dark(#ffc233,#2a1f12);
+--sunink:light-dark(#1d1612,#ffd36b);
+--tom:#e8452c;
+--tomink:#ffffff;
+--card:light-dark(#fff8ea,#211912);
+--line:light-dark(#eadfcd,#3a2d22);
+--deep:light-dark(#1d1612,#0d0a07);
+--basil:#2f8f5b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(36px,5.2vw,56px);font-weight:800}
+h2{font-size:clamp(30px,3.6vw,44px);font-weight:800}
+h3{font-size:20px;font-weight:700;line-height:1.2}
+p{margin:0 0 1em}
+a{color:inherit}
+img,svg{max-width:100%}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(44px,6vw,96px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.lead{font-size:18px;color:var(--mute);max-width:60ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;border:0;font:600 16px Inter,sans-serif;text-decoration:none;cursor:pointer;background:var(--tom);color:var(--tomink)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px currentColor}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--tom);outline-offset:3px}
+
+/* topo */
+.promo{background:var(--deep);color:#f6efe7;text-align:center;font-size:14px;padding:9px 16px}
+.promo a{color:#ffc233;font-weight:600}
+header{position:sticky;top:0;z-index:20;background:var(--sun);color:var(--sunink);border-bottom:1px solid color-mix(in srgb,var(--sunink) 15%,transparent)}
+header .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:800 24px Archivo,sans-serif;text-decoration:none;color:inherit}
+header nav{display:flex;gap:22px;margin-left:auto;flex-wrap:wrap;align-items:center}
+header nav a{text-decoration:none;font-weight:500}
+header nav a:hover{text-decoration:underline}
+@media(max-width:860px){header nav .opt{display:none}}
+
+/* hero */
+.hero{background:var(--sun);color:var(--sunink);padding-bottom:0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:end}
+.hero .txt{padding-bottom:clamp(40px,5vw,80px)}
+.hero .lead{color:inherit;opacity:.85}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+form.demo{background:var(--bg);color:var(--ink);border-radius:18px;padding:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:24px;box-shadow:0 18px 40px -20px rgba(60,30,0,.45)}
+form.demo .full{grid-column:1/-1}
+form.demo label{display:grid;gap:4px;font-size:14px;font-weight:600}
+form.demo input,form.demo select{font:16px Inter,sans-serif;min-height:46px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+form.demo small{color:var(--mute);font-size:13px}
+.ok{display:none;grid-column:1/-1;background:var(--basil);color:#fff;padding:12px 14px;border-radius:10px;font-weight:600}
+form.sent .ok{display:block}
+@media(max-width:520px){form.demo{grid-template-columns:minmax(0,1fr)}}
+
+/* painel ilustrado */
+.board{position:relative;background:var(--deep);border-radius:22px 22px 0 0;padding:18px 18px 0;color:#f6efe7;box-shadow:0 -10px 50px -20px rgba(0,0,0,.5)}
+.bar{display:flex;align-items:center;gap:8px;font-size:13px;color:#bfb2a6;margin-bottom:14px;flex-wrap:wrap}
+.bar i{width:11px;height:11px;border-radius:50%;background:#4a3b2f;display:inline-block}
+.bar b{color:#f6efe7;margin-left:8px;font-weight:600}
+.bar .live{margin-left:auto;background:#2f8f5b;color:#fff;padding:3px 10px;border-radius:999px;font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.col h4{margin:0 0 8px;font:600 13px Inter,sans-serif;color:#bfb2a6;display:flex;justify-content:space-between}
+.tk{background:#2a211a;border-radius:12px;padding:11px 12px;margin-bottom:10px;font-size:13px;border-left:4px solid var(--c,#ffc233)}
+.tk strong{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+.tk span{display:block;color:#cdbfb1}
+.tk em{display:inline-block;margin-top:6px;font-style:normal;font-size:12px;padding:2px 8px;border-radius:999px;background:#3a2d22;color:#ffd36b}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kpis div{background:#2a211a;border-radius:12px;padding:10px 12px}
+.kpis small{display:block;color:#bfb2a6;font-size:12px}
+.kpis b{font:800 22px Archivo,sans-serif}
+.kpis .up{color:#7fd6a3;font-size:12px;font-weight:600}
+.phone{position:absolute;right:-10px;bottom:30px;width:150px;background:#fff;color:#1d1612;border-radius:24px;padding:12px 10px;border:6px solid #0d0a07;box-shadow:-14px 20px 40px -10px rgba(0,0,0,.6);font-size:12px}
+.phone .top{background:var(--tom);color:#fff;border-radius:12px;padding:8px;font-weight:700;margin-bottom:8px}
+.phone .it{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid #eee}
+.phone .add{display:block;text-align:center;margin-top:8px;background:#1d1612;color:#ffc233;border-radius:10px;padding:7px;font-weight:700}
+@media(max-width:640px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.cols .col:nth-child(3){display:none}.phone{display:none}.kpis b{font-size:18px}}
+.note{font-size:13px;opacity:.75;margin-top:10px}
+
+/* números */
+.stats{background:var(--tom);color:#fff}
+.stats .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;text-align:center}
+.stats b{display:block;font:800 clamp(34px,4.5vw,52px) Archivo,sans-serif}
+.stats .note{grid-column:1/-1;margin:0}
+@media(max-width:560px){.stats .wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* grids genéricos */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,4vw,64px);align-items:start}
+@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}}
+.ben{display:grid;gap:16px}
+.ben div{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;padding:20px;border-radius:16px;background:var(--card)}
+.ben svg{width:52px;height:52px}
+.ben p{margin:0;color:var(--mute)}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}
+@media(max-width:900px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.tools{grid-template-columns:minmax(0,1fr)}}
+.tool{border:1.5px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.tool .ic{width:48px;height:48px;border-radius:14px;background:var(--sun);display:grid;place-items:center;color:var(--sunink)}
+.tool p{color:var(--mute);margin:0;flex:1}
+.tool a{font-weight:600;color:var(--tom);text-decoration:none}
+
+/* diferenciais */
+.dark{background:var(--deep);color:#f6efe7}
+.dark .lead{color:#cdbfb1}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px;margin-top:28px;padding:0;list-style:none}
+.checks li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;padding:16px 0;border-top:1px solid #3a2d22}
+.checks li::before{content:"";width:26px;height:26px;border-radius:50%;background:#ffc233 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%231d1612' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+.checks b{display:block}
+.checks span{color:#cdbfb1}
+@media(max-width:700px){.checks{grid-template-columns:minmax(0,1fr)}}
+
+/* como funciona */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:32px;counter-reset:s}
+.steps div{padding:20px 20px 20px 0;border-top:4px solid var(--tom);position:relative}
+.steps div::before{counter-increment:s;content:"Dia " counter(s);display:block;font:800 14px Archivo,sans-serif;color:var(--tom);margin:10px 0 6px}
+.steps p{color:var(--mute);margin:0}
+@media(max-width:760px){.steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+
+/* planos */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:32px;align-items:stretch}
+@media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}}
+.plan{border:1.5px solid var(--line);border-radius:20px;padding:26px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.plan.hot{background:var(--sun);color:var(--sunink);border-color:transparent}
+.plan .tag{align-self:flex-start;background:var(--tom);color:#fff;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px}
+.price{font:800 40px Archivo,sans-serif}
+.price small{font:500 15px Inter,sans-serif;opacity:.75}
+.plan ul{padding:0;margin:6px 0 14px;list-style:none;flex:1}
+.plan li{padding:7px 0 7px 26px;position:relative;border-top:1px solid color-mix(in srgb,currentColor 12%,transparent)}
+.plan li::before{content:"";position:absolute;left:2px;top:14px;width:12px;height:7px;border:solid var(--tom);border-width:0 0 3px 3px;transform:rotate(-45deg)}
+.plan.hot li::before{border-color:var(--sunink)}
+
+/* depoimentos */
+.quotes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+@media(max-width:900px){.quotes{grid-template-columns:minmax(0,1fr)}}
+.q{background:var(--card);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.q p{font-size:17px;margin:0;flex:1}
+.who{display:flex;gap:12px;align-items:center;font-size:14px}
+.who i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:800 16px Archivo,sans-serif;font-style:normal;color:#fff;background:var(--c)}
+.who span{color:var(--mute);display:block}
+
+/* faq */
+.faq details{border-top:1.5px solid var(--line);padding:4px 0}
+.faq details:last-child{border-bottom:1.5px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;padding:16px 36px 16px 0;font:700 18px Archivo,sans-serif;position:relative;min-height:44px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:4px;top:10px;font-size:28px;color:var(--tom)}
+.faq details[open] summary::after{content:"–"}
+.faq details p{color:var(--mute);margin:0 0 16px;max-width:70ch}
+
+/* cta final */
+.cta{background:var(--tom);color:#fff}
+.cta .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.cta .lead{color:#fff;opacity:.9}
+.cta form.demo{margin-top:0}
+@media(max-width:860px){.cta .wrap{grid-template-columns:minmax(0,1fr)}}
+
+footer{background:var(--deep);color:#cdbfb1;font-size:15px}
+footer .wrap{display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:28px}
+footer h4{color:#f6efe7;font:700 16px Archivo,sans-serif;margin:0 0 10px}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+footer a{text-decoration:none}footer a:hover{color:#ffc233}
+footer .logo{color:#f6efe7;margin-bottom:10px}
+.legal{grid-column:1/-1;border-top:1px solid #3a2d22;padding-top:18px;font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:760px){footer .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}footer .about{grid-column:1/-1}}
+
+.wa{position:fixed;right:16px;bottom:16px;z-index:30;display:flex;align-items:center;gap:8px;background:var(--basil);color:#fff;text-decoration:none;font-weight:600;padding:0 18px 0 14px;min-height:52px;border-radius:999px;box-shadow:0 10px 24px -8px rgba(0,0,0,.45)}
+.wa svg{width:24px;height:24px}
+@media(max-width:520px){.wa span{display:none}.wa{padding:0 14px}}
+</style>
+</head>
+<body>
+
+<div class="promo">Novo: cardápio digital com pedido pela mesa via QR Code, sem taxa por pedido. <a href="#demo-final">Quero ver funcionando</a></div>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#inicio" aria-label="Tempero, início">
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#e8452c"/><path d="M12 25c0-6 4-11 8-13 4 2 8 7 8 13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M9 26h22" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="10.5" r="2" fill="#fff"/></svg>
+      Tempero
+    </a>
+    <nav aria-label="Principal">
+      <a class="opt" href="#sistema">Sistema</a>
+      <a class="opt" href="#diferenciais">Diferenciais</a>
+      <a class="opt" href="#planos">Planos e preços</a>
+      <a class="opt" href="#duvidas">Dúvidas</a>
+      <a href="#entrar">Entrar</a>
+      <a class="btn" href="#demo">Ver demonstração</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="band hero" id="inicio">
+  <div class="wrap">
+    <div class="txt">
+      <h1>O sistema que organiza o seu restaurante do salão ao delivery</h1>
+      <p class="lead">PDV, comandas, delivery, cardápio digital, estoque, ficha técnica e financeiro num só lugar. Você para de apagar incêndio e passa a enxergar o lucro de cada prato.</p>
+      <form class="demo" id="demo" novalidate>
+        <label class="full">Seu nome<input id="d-nome" name="nome" autocomplete="name" required placeholder="Como podemos te chamar?"></label>
+        <label>E-mail<input id="d-email" type="email" name="email" autocomplete="email" required placeholder="voce@restaurante.com.br"></label>
+        <label>WhatsApp<input id="d-wpp" type="tel" name="wpp" autocomplete="tel" required placeholder="(11) 90000-0000"></label>
+        <label class="full">Faturamento mensal
+          <select id="d-fat" name="fat" required>
+            <option value="">Selecione uma faixa</option>
+            <option>Até R$ 30 mil</option>
+            <option>R$ 30 mil a R$ 80 mil</option>
+            <option>R$ 80 mil a R$ 200 mil</option>
+            <option>Acima de R$ 200 mil</option>
+          </select>
+        </label>
+        <button class="btn full" type="submit">Agendar demonstração grátis</button>
+        <small class="full">Sem compromisso. Um especialista entra em contato em até 1 dia útil.</small>
+        <div class="ok" role="status">Pronto! Recebemos seus dados e vamos falar com você pelo WhatsApp.</div>
+      </form>
+    </div>
+
+    <div class="board" aria-label="Ilustração do painel de pedidos do Tempero">
+      <div class="bar"><i></i><i></i><i></i><b>Painel de pedidos · Cantina da Praça</b><span class="live">Ao vivo</span></div>
+      <div class="kpis">
+        <div><small>Vendas hoje</small><b>R$ 8.420</b> <span class="up">+12%</span></div>
+        <div><small>Pedidos</small><b>137</b> <span class="up">+9</span></div>
+        <div><small>CMV do dia</small><b>29,4%</b></div>
+      </div>
+      <div class="cols" id="cols"></div>
+      <div class="phone" aria-hidden="true">
+        <div class="top">Cardápio · Mesa 7</div>
+        <div class="it"><span>Parmegiana</span><b>R$ 54</b></div>
+        <div class="it"><span>Risoto de funghi</span><b>R$ 61</b></div>
+        <div class="it"><span>Suco de caju</span><b>R$ 12</b></div>
+        <span class="add">Fazer pedido</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band stats" aria-label="Números">
+  <div class="wrap">
+    <div><b>4 dias úteis</b>para implantar e treinar a equipe</div>
+    <div><b>+60</b>integrações com apps de entrega, maquininhas e contabilidade</div>
+    <div><b>1 painel</b>para salão, balcão, delivery e retirada</div>
+  </div>
+</section>
+
+<section class="band" id="sistema">
+  <div class="wrap split">
+    <div>
+      <h2>Gestão completa, não só um caixa</h2>
+      <p class="lead">Fiscal, financeiro e estoque conversam entre si. Cada venda baixa os insumos da ficha técnica, gera a nota e cai no fluxo de caixa.</p>
+      <a class="btn" href="#demo-final">Quero organizar meu restaurante</a>
+    </div>
+    <div class="ben" id="ben"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Uma ferramenta para cada posto do restaurante</h2>
+    <p class="lead">Do dono que acompanha pelo celular ao entregador na rua, todo mundo trabalha na mesma tela de pedidos.</p>
+    <div class="tools" id="tools"></div>
+  </div>
+</section>
+
+<section class="band dark" id="diferenciais">
+  <div class="wrap">
+    <h2>O que faz diferença no fim do mês</h2>
+    <p class="lead">Recursos pensados para quem vive a rotina de cozinha, e não para quem só vende software.</p>
+    <ul class="checks" id="checks"></ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Do contrato à primeira venda em quatro dias</h2>
+    <p class="lead">A implantação é acompanhada por um especialista, sem custo extra.</p>
+    <div class="steps" id="steps"></div>
+  </div>
+</section>
+
+<section class="band" id="planos" style="background:var(--card)">
+  <div class="wrap">
+    <h2>Planos que crescem com a sua operação</h2>
+    <p class="lead">Mensalidade fixa, sem taxa por pedido e sem fidelidade. Troque de plano quando quiser.</p>
+    <div class="plans" id="plans"></div>
+    <p class="note">Valores ilustrativos para este modelo de site.</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Quem usa conta como mudou a rotina</h2>
+    <div class="quotes" id="quotes"></div>
+    <p class="note">Depoimentos de exemplo, para substituir pelos de clientes reais.</p>
+  </div>
+</section>
+
+<section class="band faq" id="duvidas" style="padding-top:0">
+  <div class="wrap split">
+    <div>
+      <h2>Perguntas frequentes</h2>
+      <p class="lead">Não achou a sua? Chame no WhatsApp e responderemos na hora.</p>
+    </div>
+    <div id="faq"></div>
+  </div>
+</section>
+
+<section class="band cta" id="demo-final">
+  <div class="wrap">
+    <div>
+      <h2>Veja o Tempero rodando no seu cardápio</h2>
+      <p class="lead">Em 30 minutos de conversa mostramos o sistema configurado com pratos parecidos com os seus e calculamos quanto você pode economizar em CMV.</p>
+    </div>
+    <form class="demo" id="demo2" novalidate>
+      <label class="full">Seu nome<input id="f-nome" name="nome" autocomplete="name" required></label>
+      <label>E-mail<input id="f-email" type="email" name="email" autocomplete="email" required></label>
+      <label>WhatsApp<input id="f-wpp" type="tel" name="wpp" autocomplete="tel" required></label>
+      <label class="full">Tipo de operação
+        <select id="f-tipo" name="tipo" required>
+          <option value="">Selecione</option>
+          <option>Restaurante à la carte</option>
+          <option>Pizzaria</option>
+          <option>Hamburgueria</option>
+          <option>Lanchonete ou café</option>
+          <option>Dark kitchen / só delivery</option>
+          <option>Rede ou franquia</option>
+        </select>
+      </label>
+      <button class="btn full" type="submit" style="background:#1d1612;color:#ffc233">Quero minha demonstração</button>
+      <div class="ok" role="status">Recebido! Nossa equipe vai entrar em contato em breve.</div>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="band" id="entrar">
+  <div class="wrap">
+    <div class="about">
+      <a class="logo" href="#inicio">Tempero</a>
+      <p>Sistema de gestão para restaurantes, bares, pizzarias e deliveries de todo o Brasil.</p>
+      <p>Atendimento: (11) 5555-0100 · contato@tempero.app</p>
+    </div>
+    <div><h4>Sistema</h4><ul><li><a href="#sistema">PDV e frente de caixa</a></li><li><a href="#sistema">Delivery</a></li><li><a href="#sistema">Cardápio digital</a></li><li><a href="#sistema">Estoque e CMV</a></li></ul></div>
+    <div><h4>Empresa</h4><ul><li><a href="#planos">Planos e preços</a></li><li><a href="#duvidas">Dúvidas</a></li><li><a href="#demo-final">Seja um revendedor</a></li><li><a href="#entrar">Entrar</a></li></ul></div>
+    <div><h4>Soluções</h4><ul><li><a href="#sistema">Pizzarias</a></li><li><a href="#sistema">Hamburguerias</a></li><li><a href="#sistema">Bares</a></li><li><a href="#sistema">Redes e franquias</a></li></ul></div>
+    <div class="legal"><span>© 2026 Tempero Tecnologia. Marca fictícia para este modelo de site.</span><span>Feito para quem vive de cozinha.</span></div>
+  </div>
+</footer>
+
+<a class="wa" href="https://wa.me/551155550100" aria-label="Falar no WhatsApp">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.2 1.6 2.5 4 3.5 1.5.6 2 .7 2.8.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.2-.4z"/></svg>
+  <span>Fale com a gente</span>
+</a>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ic={
+ pdv:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+ moto:'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17h6l3-7h3M9 10h4"/>',
+ qr:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v7h-3"/>',
+ pad:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 7h6M9 11h6M9 15h4"/>',
+ box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
+};
+const svg=(k,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[k]}</svg>`;
+
+const cols=[
+ ['Novos',3,[['#412','Delivery · iFood','2x Burger da casa, 1 batata','#e8452c','há 1 min'],['#409','Mesa 12','Parmegiana, 2 sucos','#ffc233','há 3 min']]],
+ ['Em preparo',4,[['#405','Balcão','Pizza margherita G','#ffc233','12 min'],['#403','Delivery · próprio','Risoto, salada','#2f8f5b','18 min']]],
+ ['Saiu para entrega',2,[['#398','Rota 2 · João','3 pedidos, 4,2 km','#2f8f5b','chega 19h40']]]
+];
+$('cols').innerHTML=cols.map(([t,n,list])=>`<div class="col"><h4>${t}<span>${n}</span></h4>${list.map(([id,o,d,c,tm])=>`<div class="tk" style="--c:${c}"><strong>${id}<span>${tm}</span></strong><span>${o}</span><span>${d}</span></div>`).join('')}</div>`).join('');
+
+const ben=[
+ ['Fiscal sem dor de cabeça','NFC-e e NF-e emitidas na hora da venda, com tabelas de NCM e tributação já configuradas para alimentação.'],
+ ['Custo real de cada prato','Ficha técnica ligada ao estoque mostra o CMV teórico e o real, e avisa quando um insumo subiu de preço.'],
+ ['Decisões com números','Mais de 25 relatórios de vendas, horários de pico, garçons e canais, no computador ou no celular.']
+];
+const bico=['pad','box','chart'];
+$('ben').innerHTML=ben.map(([t,d],i)=>`<div><svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#ffc233"/><g transform="translate(14 14)" fill="none" stroke="#1d1612" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic[bico[i]]}</g></svg><span><h3>${t}</h3><p>${d}</p></span></div>`).join('');
+
+const tools=[
+ ['pdv','PDV e frente de caixa','Abre e fecha caixa, divide conta, aceita Pix e cartão integrado à maquininha.'],
+ ['pad','Comanda do garçom','O pedido sai do celular do garçom direto para a impressora certa da cozinha ou do bar.'],
+ ['qr','Cardápio digital','QR Code na mesa e link próprio para delivery, com fotos, adicionais e pagamento online.'],
+ ['moto','Delivery e entregadores','Pedidos de todos os apps numa tela, rotas automáticas e app para o entregador.'],
+ ['box','Estoque e compras','Baixa automática pela ficha técnica, alerta de estoque mínimo e lista de compras pronta.'],
+ ['chart','App do dono','Vendas, ticket médio e caixa em tempo real, de onde você estiver.']
+];
+$('tools').innerHTML=tools.map(([k,t,d])=>`<div class="tool"><span class="ic">${svg(k)}</span><h3>${t}</h3><p>${d}</p><a href="#demo-final">Ver como funciona →</a></div>`).join('');
+
+const checks=[
+ ['CMV teórico x real automático','Compare o que deveria ter sido gasto com o que saiu do estoque, sem planilha.'],
+ ['Roteirização de entregas','Agrupa pedidos próximos e sugere a melhor rota para cada entregador.'],
+ ['Integração com os principais apps de entrega','Pedidos entram sozinhos, sem digitar de novo, e o cardápio sincroniza.'],
+ ['Avaliação pós-pedido','Mensagem automática pede a nota do cliente e ajuda a subir sua reputação nos apps.'],
+ ['API aberta','Conecte seu ERP, BI ou sistema da franqueadora sem depender de nós.'],
+ ['Tudo numa base só','Salão, delivery e várias lojas no mesmo painel, com visão consolidada da rede.']
+];
+$('checks').innerHTML=checks.map(([t,d])=>`<li><span><b>${t}</b><span>${d}</span></span></li>`).join('');
+
+const steps=[
+ ['Cadastro do cardápio','Importamos seus pratos, preços e adicionais a partir de planilha ou foto do cardápio.'],
+ ['Fiscal e integrações','Configuramos certificado digital, maquininhas e apps de entrega.'],
+ ['Treinamento da equipe','Caixa, garçons e cozinha aprendem na prática, em sessões curtas.'],
+ ['Primeiro dia de vendas','Um especialista acompanha a abertura e ajusta o que for preciso.']
+];
+$('steps').innerHTML=steps.map(([t,d])=>`<div><h3>${t}</h3><p>${d}</p></div>`).join('');
+
+const plans=[
+ ['Essencial','149',false,'Para lanchonetes e cafés que estão começando.',['PDV e frente de caixa','Emissão de NFC-e','Cardápio digital com QR Code','Relatórios básicos','Suporte por chat']],
+ ['Completo','289',true,'Para restaurantes com salão e delivery.',['Tudo do Essencial','Comanda do garçom','Integração com apps de entrega','Estoque e ficha técnica','App do dono e do entregador']],
+ ['Rede','Sob consulta',false,'Para redes, franquias e várias lojas.',['Tudo do Completo','Gestão multilojas','CMV teórico x real','API aberta','Gerente de conta dedicado']]
+];
+$('plans').innerHTML=plans.map(([n,p,hot,d,f])=>`<div class="plan${hot?' hot':''}">${hot?'<span class="tag">Mais escolhido</span>':''}<h3>${n}</h3><div class="price">${/\d/.test(p)?`R$ ${p}<small>/mês</small>`:`<span style="font-size:30px">${p}</span>`}</div><p style="margin:0">${d}</p><ul>${f.map(x=>`<li>${x}</li>`).join('')}</ul><a class="btn${hot?'':' ghost'}" href="#demo-final"${hot?' style="background:#1d1612;color:#ffc233"':''}>Falar com especialista</a></div>`).join('');
+
+const quotes=[
+ ['Antes eu fechava o caixa às duas da manhã. Hoje fecho em dez minutos e sei exatamente quanto sobrou.','Marina','Dona de cantina italiana','#e8452c'],
+ ['Os pedidos dos aplicativos caem direto na cozinha. Acabou o erro de digitar pedido duas vezes.','Rafael','Sócio de hamburgueria','#2f8f5b'],
+ ['Descobri que três pizzas davam prejuízo. Ajustei a ficha técnica e o CMV caiu quatro pontos.','Cláudia','Gerente de pizzaria','#b07a00']
+];
+$('quotes').innerHTML=quotes.map(([q,n,r,c])=>`<figure class="q" style="margin:0"><p>“${q}”</p><figcaption class="who"><i style="--c:${c}">${n[0]}</i><span><b style="color:var(--ink)">${n}</b><span>${r}</span></span></figcaption></figure>`).join('');
+
+const faq=[
+ ['O que é o Tempero?','É um sistema de gestão para restaurantes que reúne PDV, comandas, delivery, cardápio digital, estoque, fiscal e financeiro numa só plataforma, na nuvem.'],
+ ['Preciso comprar computador ou equipamento novo?','Não. Funciona no navegador de qualquer computador, tablet ou celular. Para impressão de pedidos basta uma impressora térmica comum.'],
+ ['Funciona com balança e maquininha de cartão?','Sim. Integramos com as balanças e maquininhas mais usadas no mercado, e o valor vai direto para a venda.'],
+ ['Meus dados ficam seguros?','Os dados ficam em servidores na nuvem com backup diário e acesso protegido por senha e permissões por funcionário.'],
+ ['Atende franquias e redes?','Sim. O plano Rede tem gestão de várias lojas, cardápio centralizado e relatórios consolidados.'],
+ ['Quanto tempo leva para começar a usar?','Em média quatro dias úteis, do cadastro do cardápio ao primeiro dia de vendas acompanhado.'],
+ ['Tem fidelidade ou multa?','Não. A mensalidade é fixa e você pode cancelar quando quiser.']
+];
+$('faq').innerHTML=faq.map(([q,a],i)=>`<details${i?'':' open'}><summary>${q}</summary><p>${a}</p></details>`).join('');
+
+for(const f of document.querySelectorAll('form.demo')){
+ f.addEventListener('submit',e=>{
+  e.preventDefault();
+  const bad=[...f.querySelectorAll('[required]')].find(x=>!x.value.trim()||(x.type==='email'&&!/^\S+@\S+\.\S+$/.test(x.value)));
+  if(bad){bad.focus();bad.style.borderColor='#e8452c';return}
+  f.classList.add('sent');f.reset();
+  f.querySelectorAll('[required]').forEach(x=>x.style.borderColor='');
+ });
+}
+addEventListener('claude:export',e=>e.detail.setRows('#plans',plans.map(([n,p,,d,f])=>({Plano:n,Preço:p,Descrição:d,Inclui:f.join(', ')}))));
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
