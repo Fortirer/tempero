@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Tempero, caderno do restaurante</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#d63a22">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8ea,#1b1410);--ink:light-dark(#1d1612,#f6efe7);--card:light-dark(#fff,#2b2119);--mute:light-dark(#5e534b,#bfb2a6);--line:light-dark(#eadfcd,#3a2d22);--tom:light-dark(#d63a22,#ef5a42);--old:light-dark(#d9c7a8,#5c4a3a);--mine:light-dark(#ffe3dc,#5a2219)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+header{background:#d63a22;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 0}
+.topo{display:flex;gap:11px;align-items:center}
+.topo i{width:38px;height:38px;border-radius:50%;background:#ffc233;color:#1d1612;font:800 20px/38px Archivo,sans-serif;text-align:center;flex:none}
+h1{font:700 18px/1.2 Archivo,sans-serif;margin:0;overflow-wrap:anywhere}
+nav{display:flex;margin-top:8px}
+nav button{flex:1;min-height:44px;background:none;border:0;border-bottom:3px solid transparent;color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}
+nav button[aria-selected=true]{border-color:#ffc233}
+#aviso{background:#ffc233;color:#1d1612;padding:10px 16px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+main{display:grid;min-height:0}
+#aba-conversa{display:flex;flex-direction:column;min-height:0}
+#conversa{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:9px;width:100%;max-width:760px;margin:auto}
+.m{max-width:86%;padding:8px 12px;border-radius:3px 14px 14px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;background:var(--card);align-self:flex-start}
+.m.eu{background:var(--mine);align-self:flex-end;border-radius:14px 3px 14px 14px}
+.dicas{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;width:100%;max-width:760px;margin:0 auto}
+button.b{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:22px;padding:0 16px;min-height:44px;font:500 15px Inter,sans-serif;cursor:pointer;flex:none}
+button.forte{background:#d63a22;border-color:#d63a22;color:#fff;font-weight:600}
+#envio{display:flex;gap:8px;padding:6px 12px calc(12px + env(safe-area-inset-bottom));width:100%;max-width:760px;margin:0 auto}
+textarea,input[type=text]{flex:1;min-height:46px;border:1px solid var(--line);border-radius:23px;padding:10px 16px;font:16px/1.5 Inter,sans-serif;background:var(--card);color:var(--ink);resize:none}
+:focus-visible{outline:3px solid var(--tom);outline-offset:2px}nav :focus-visible{outline-color:#fff;outline-offset:-4px}
+#aba-caderno{overflow-y:auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+.grade{max-width:1000px;margin:auto;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+section.c{background:var(--card);border-radius:18px;padding:18px}
+h2{font:700 19px/1.2 Archivo,sans-serif;margin:0 0 8px}
+.nums{display:flex;flex-wrap:wrap;gap:6px 26px}.nums div{font-size:14px;color:var(--mute)}.nums b{display:block;font:800 25px/1.15 Archivo,sans-serif;color:var(--ink)}
+.nums i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+.barras{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;height:150px;margin-top:14px}
+.barras>div{display:grid;grid-template-rows:1fr auto;gap:5px;text-align:center;font-size:13px;color:var(--mute)}
+.par{display:flex;gap:2px;align-items:flex-end;justify-content:center}.par u{width:42%;max-width:18px;border-radius:4px 4px 0 0;background:var(--old)}.par u+u{background:var(--tom)}
+ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}li span:last-child{font-weight:600;white-space:nowrap}
+.p{margin:0 0 12px;font-size:15px;color:var(--mute)}.botoes{display:flex;flex-wrap:wrap;gap:8px}
+dialog{border:0;border-radius:18px;padding:20px;max-width:min(420px,calc(100vw - 32px));background:var(--card);color:var(--ink)}dialog::backdrop{background:#0009}
+</style></head><body>
+<header><div class="topo"><i aria-hidden="true">T</i><h1 id="titulo">Tempero</h1></div>
+<nav role="tablist"><button role="tab" id="t-conversa" aria-controls="aba-conversa" aria-selected="true">Conversa</button><button role="tab" id="t-caderno" aria-controls="aba-caderno" aria-selected="false">Caderno</button></nav></header>
+<div id="aviso" role="status" hidden><span id="aviso-texto"></span><button class="b" id="aviso-botao">Salvar cópia</button></div>
+<main>
+<div id="aba-conversa" role="tabpanel" aria-labelledby="t-conversa">
+<div id="conversa" aria-live="polite"></div>
+<div class="dicas" id="dicas"></div>
+<form id="envio"><textarea id="texto" rows="1" autocomplete="off" enterkeyhint="send" aria-label="Mensagem" placeholder="Escreva uma mensagem"></textarea><button class="b forte">Enviar</button></form>
+</div>
+<div id="aba-caderno" role="tabpanel" aria-labelledby="t-caderno" hidden><div class="grade">
+<section class="c"><h2>Vendas da semana</h2><div class="nums" id="nums"></div><div class="barras" id="barras" role="img"></div></section>
+<section class="c"><h2>Últimas anotações</h2><ul id="lista"></ul></section>
+<section class="c"><h2>Enviar pelo WhatsApp</h2><p class="p">Abre o seu WhatsApp com o resumo pronto. Você escolhe para quem mandar.</p><div class="botoes"><button class="b" id="zap-semana">Resumo da semana</button><button class="b" id="zap-mes">Resumo do mês</button></div></section>
+<section class="c"><h2>Cópia de segurança</h2><p class="p">Tudo fica guardado só neste aparelho. Se ele for perdido ou o navegador for limpo, só a cópia traz os dados de volta. <span id="ultima"></span></p>
+<div class="botoes"><button class="b forte" id="salvar">Salvar cópia</button><button class="b" id="abrir">Restaurar cópia</button><input type="file" id="arquivo" accept=".json,application/json" hidden></div></section>
+<section class="c"><h2>Nome do restaurante</h2><form id="form-nome" style="display:flex;gap:8px"><input type="text" id="nome" maxlength="60" aria-label="Nome do restaurante"><button class="b">Salvar</button></form></section>
+</div></div>
+</main>
+<dialog id="dialogo"><p id="dialogo-texto" style="margin-top:0"></p><div class="botoes"><button class="b forte" id="sim">Restaurar</button><button class="b" id="nao">Cancelar</button></div></dialog>
+<script type="module" src="app.js"></script>
+</body></html>
