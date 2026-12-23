@@ -1,4 +1,4 @@
-# Tempero · site de sistema para restaurantes
+# temperAI · site de sistema para restaurantes
 
 Landing page de um software de gestão para restaurantes (PDV, comandas, delivery, cardápio digital, estoque, fiscal e financeiro), em português do Brasil e responsiva.
 

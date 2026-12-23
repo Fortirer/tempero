@@ -1,6 +1,7 @@
 // Caderno guardado neste aparelho (localStorage). Nada é enviado para a internet.
 import { valida } from './datas.js';
 
+// O nome antigo fica: trocar a chave esconderia as anotações já feitas.
 const CHAVE = 'tempero-caderno-v1';
 const TIPOS = {
   venda: (r) => valida(r.data) && dinheiro(r.valor),

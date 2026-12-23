@@ -61,7 +61,7 @@ function linha(r) {
 function desenhar() {
   const d = caderno.dados;
   const s = apurar(d.registros);
-  $('titulo').textContent = d.nome || 'Tempero';
+  $('titulo').textContent = d.nome || 'temperAI';
   if (document.activeElement !== $('nome')) $('nome').value = d.nome;
   const ini = semanaDe(hoje()).inicio;
   const dia = (x) => s.vendas.filter((v) => v.data === x).reduce((t, v) => t + v.valor, 0);
@@ -84,7 +84,7 @@ function desenhar() {
 }
 
 async function salvarCopia() {
-  const nome = `tempero-${hoje()}.json`;
+  const nome = `temperai-${hoje()}.json`;
   const conteudo = JSON.stringify({ ...caderno.dados, copiaEm: Date.now() });
   const url = URL.createObjectURL(new Blob([conteudo], { type: 'application/json' }));
   const a = Object.assign(document.createElement('a'), { href: url, download: nome });
@@ -110,7 +110,7 @@ function perguntar(texto, confirmar = true) {
 async function restaurar(arquivo) {
   let novo = null;
   try { novo = conferir(JSON.parse(await arquivo.text())); } catch { /* arquivo que não é cópia */ }
-  if (!novo) { await perguntar('Este arquivo não é uma cópia do Tempero. Nada foi mudado.', false); return; }
+  if (!novo) { await perguntar('Este arquivo não é uma cópia do temperAI. Nada foi mudado.', false); return; }
   const n = novo.registros.length;
   if (!await perguntar(`A cópia tem ${n} ${n === 1 ? 'anotação' : 'anotações'}. Ela vai substituir as ${caderno.dados.registros.length} que estão neste aparelho. Continuar?`)) return;
   try { caderno.trocar(novo); } catch { await perguntar('Não coube no espaço deste aparelho. Nada foi mudado.', false); return; }
