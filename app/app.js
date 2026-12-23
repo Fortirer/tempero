@@ -8,7 +8,9 @@ const hoje = () => diaDeTrabalho(new Date());
 const reais = (c) => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 });
 const DICAS = ['esta semana vendeu mais que a anterior?', 'resumo da semana', 'quanto sobrou este mês?', 'melhor dia do mês', 'o que está acabando?', 'contas a pagar', 'como está a meta?', 'desfazer', 'ajuda'];
 
-const caderno = abrirCaderno();
+// app/?teste abre um restaurante inventado, separado das anotações deste aparelho
+const teste = new URLSearchParams(location.search).has('teste');
+const caderno = teste ? (await import('./exemplo.js')).cadernoDeExemplo(hoje()) : abrirCaderno();
 const motor = criarMotor(caderno.loja);
 const contexto = {};
 let vez = 0;
@@ -68,7 +70,7 @@ function desenhar() {
   const pares = [...Array(7)].map((_, i) => [dia(somar(ini, i - 7)), dia(somar(ini, i)), DIAS[diaSemana(somar(ini, i))]]);
   const topo = Math.max(1, ...pares.flatMap((p) => p.slice(0, 2)));
   const tot = (k) => reais(pares.reduce((t, p) => t + p[k], 0));
-  $('nums').innerHTML = `<div><b>${tot(1)}</b><i style="background:var(--tom)"></i>esta semana, até agora</div><div><b>${tot(0)}</b><i style="background:var(--old)"></i>semana passada inteira</div>`;
+  $('nums').innerHTML = `<div><b>${tot(1)}</b><i style="background:var(--sol)"></i>esta semana, até agora</div><div><b>${tot(0)}</b><i style="background:var(--old)"></i>semana passada inteira</div>`;
   $('barras').innerHTML = pares.map(([a, b, n]) => `<div title="${n}: ${reais(b)}; semana passada, ${reais(a)}"><div class="par"><u style="height:${(a / topo) * 100}%"></u><u style="height:${(b / topo) * 100}%"></u></div>${n.slice(0, 3)}</div>`).join('');
   $('barras').setAttribute('aria-label', `Vendas por dia: ${pares.map(([a, b, n]) => `${n} ${reais(b)}, semana passada ${reais(a)}`).join('; ')}`);
   const ultimas = d.registros.slice(-8).reverse().map(linha);
@@ -79,6 +81,7 @@ function desenhar() {
   }));
   $('ultima').textContent = d.copiaEm ? `Última cópia: ${new Date(d.copiaEm).toLocaleDateString('pt-BR')}.` : 'Você ainda não salvou nenhuma.';
   const velha = d.registros.length >= 5 && (!d.copiaEm || Date.now() - d.copiaEm > 7 * 864e5);
+  if (teste) return;
   $('aviso').hidden = !velha;
   $('aviso-texto').textContent = d.copiaEm ? 'Faz mais de uma semana desde a última cópia de segurança.' : 'Suas anotações ainda não têm cópia de segurança.';
 }
@@ -172,9 +175,16 @@ $('form-nome').addEventListener('submit', (e) => {
   desenhar();
 });
 // o mesmo caderno aberto em duas abas
-addEventListener('storage', (e) => { if (e.key === caderno.chave) { caderno.recarregar(); mostrarConversa(); desenhar(); } });
+addEventListener('storage', (e) => { if (!teste && e.key === caderno.chave) { caderno.recarregar(); mostrarConversa(); desenhar(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) desenhar(); });
 
+if (teste) {
+  $('aviso-texto').textContent = 'Restaurante de teste, com dados inventados. Suas anotações não estão aqui.';
+  $('aviso-botao').hidden = true;
+  $('sair-teste').hidden = false;
+  $('aviso').hidden = false;
+  $('copia').hidden = true; // uma cópia do teste poderia substituir o caderno de verdade
+}
 mostrarConversa();
 desenhar();
 navigator.storage?.persist?.().catch(() => {});

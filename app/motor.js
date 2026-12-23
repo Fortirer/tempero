@@ -3,7 +3,7 @@
 import {
   DIAS, MESES, curta, diaSemana, diferenca, fimMes, inicioMes, intervalo, nomeada, somar, valida,
 } from './datas.js';
-import { interpretar, normalizarUnidade, semAcento, semanaDe, mesDe } from './interpretar.js';
+import { CATEGORIAS, categoria, interpretar, normalizarUnidade, semAcento, semanaDe, mesDe } from './interpretar.js';
 
 const reais = (centavos) => {
   const inteiro = centavos % 100 === 0;
@@ -20,16 +20,7 @@ const maiuscula = (s) => (s === 'iFood' ? s : s[0].toUpperCase() + s.slice(1));
 const de = (nome) => (nome === 'esta semana' ? 'desta semana' : /^semana/.test(nome) ? `da ${nome}` : `de ${nome}`);
 const comUnidade = (e) => `${qtd(e.quantidade)} ${e.unidade !== 'kg' && e.unidade !== 'L' && e.unidade !== 'un' && e.quantidade > 1 ? `${e.unidade}s` : e.unidade}`;
 
-const CATEGORIAS = [
-  ['pessoal', /\b(salarios?|garco\w*|cozinheir\w*|diarias?|freela\w*|funcionari\w*|folha|vale|motoboys?|adiantamento|ferias|rescisao|inss|fgts)\b/],
-  ['aluguel e contas', /\b(aluguel|luz|energia|agua|internet|telefone|condominio|iptu|gas|botijao)\b/],
-  ['taxas e impostos', /\b(taxas?|impostos?|simples|comissao|maquininha|contador\w*|ifood|rappi)\b/],
-  ['marketing', /\b(marketing|anuncios?|panfletos?|instagram|propaganda|divulgacao)\b/],
-  ['manutenção', /\b(manutencao|consertos?|reparos?|geladeira|freezer|fogao|encanador|eletricista)\b/],
-  ['insumos', /\b(carnes?|frangos?|peixes?|arroz|feijao|oleo|verduras?|legumes|hortifruti|feira|bebidas?|refrigerantes?|cervejas?|queijos?|farinha|tomates?|batatas?|embalage\w+|mercado|atacad\w+|acougue|insumos?|ingredientes?|paes|pao|leite|ovos?|massas?|molhos?|temperos?|frutas?|cebolas?|alho|gelo|cafe)\b/],
-];
 const NOMES_CATEGORIA = CATEGORIAS.map(([n]) => n).concat('outros');
-const categoria = (desc) => CATEGORIAS.find(([, re]) => re.test(semAcento(desc)))?.[0] ?? 'outros';
 
 /** Reconstrói a situação atual a partir dos registros, na ordem em que chegaram. */
 export function apurar(registros) {
@@ -186,7 +177,7 @@ export function criarMotor(loja) {
       gravar({ tipo: 'despesa', data: c.data, valor, descricao: c.descricao, categoria: cat });
       const s = apurar(loja.listar());
       const mes = soma(s.despesas.filter((d) => d.categoria === cat && d.data.slice(0, 7) === c.data.slice(0, 7)));
-      return `✅ Gasto anotado: *${reais(valor)}* com ${c.descricao} (${cat}), ${nomeada(c.data)}.\nNo mês, ${cat}: ${reais(mes)}.`;
+      return `✅ Gasto anotado: *${reais(valor)}* com ${c.descricao} (${cat}), ${nomeada(c.data)}.\nNo mês, ${cat}: ${reais(mes)}.${c.deduzido ? '\nEntendi como gasto. Se foi venda, escreva *desfazer*.' : ''}`;
     },
 
     conta(c, hoje, gravar) {
@@ -288,6 +279,7 @@ export function criarMotor(loja) {
   const casa = (d, termo) => {
     if (!termo) return true;
     const k = chaveItem(termo);
+    if (/^carnes?$/.test(k) && /acougue/.test(chaveItem(d.descricao))) return true;
     return chaveItem(d.descricao).includes(k) || chaveItem(d.categoria).includes(k);
   };
 
@@ -304,7 +296,10 @@ export function criarMotor(loja) {
       const total = soma(vs);
       let t = `💰 ${maiuscula(nome)}: *${reais(total)}*`;
       const pedidos = soma(vs, (v) => v.pedidos ?? 0);
-      if (pedidos) t += ` em ${plural(pedidos, 'pedido', 'pedidos')}`;
+      const diasDe = (xs) => new Set(xs.filter((v) => v.valor > 0).map((v) => v.data)).size;
+      const [comPedidos, comVenda] = [diasDe(vs.filter((v) => v.pedidos)), diasDe(vs)];
+      if (pedidos && comPedidos === comVenda) t += ` em ${plural(pedidos, 'pedido', 'pedidos')}`;
+      else if (pedidos) t += `\nPedidos: ${pedidos}, informados em ${comPedidos} dos ${comVenda} dias.`;
       if (p.inicio === p.fim) {
         const canais = [...new Set(vs.map((v) => v.canal).filter(Boolean))];
         if (canais.length > 1) t += `\n${canais.map((k) => `• ${maiuscula(k)}: ${reais(soma(vs.filter((v) => v.canal === k)))}`).join('\n')}`;
@@ -335,7 +330,7 @@ export function criarMotor(loja) {
       const pior = c.termo === 'pior';
       if (!c.periodo) {
         const p = { inicio: somar(hoje, -56), fim: hoje };
-        const medias = mediasPorDia(s, p).filter((m) => m.n);
+        const medias = mediasPorDia(s, p).filter((m) => m.media > 0); // dia em que nunca abre não é o pior dia
         if (medias.length < 2) return 'Preciso de mais dias anotados para comparar os dias da semana.';
         medias.sort((a, b) => (pior ? a.media - b.media : b.media - a.media));
         return `📅 Média por dia da semana, últimas 8 semanas:\n${medias.map((m, i) => `${i === 0 ? '• *' : '• '}${maiuscula(DIAS[m.dia])}: ${reais(m.media)}${i === 0 ? '*' : ''}`).join('\n')}`;

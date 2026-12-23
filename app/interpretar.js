@@ -11,7 +11,7 @@ const MES = Object.fromEntries(MESES.map((m, i) => [semAcento(m), i + 1]));
 const CANAIS = [
   [/\bi-?food\b/, 'iFood'], [/\brappi\b/, 'Rappi'], [/\b99 ?food\b/, '99Food'], [/\bkeeta\b/, 'Keeta'],
   [/\bdelivery\b|\bentregas?\b/, 'delivery'], [/\bsalao\b|\bmesas?\b/, 'salão'],
-  [/\bbalcao\b/, 'balcão'], [/\bretiradas?\b/, 'retirada'],
+  [/\bbalcao\b/, 'balcão'], [/\balmoco\b/, 'almoço'], [/\b(?:jantar|janta)\b/, 'jantar'], [/\bretiradas?\b/, 'retirada'],
 ];
 const UNIDADES = [
   [/^(kg|kgs|kilos?|quilos?)$/, 'kg', 1], [/^(g|gr|gramas?)$/, 'kg', 0.001],
@@ -19,6 +19,16 @@ const UNIDADES = [
   [/^(duzias?)$/, 'un', 12], [/^(cx|caixas?)$/, 'caixa', 1], [/^(pct|pacotes?)$/, 'pacote', 1],
   [/^(fardos?)$/, 'fardo', 1], [/^(garrafas?)$/, 'garrafa', 1], [/^(latas?)$/, 'lata', 1], [/^(sacos?)$/, 'saco', 1],
 ];
+
+export const CATEGORIAS = [
+  ['pessoal', /\b(salarios?|equipe|garco\w*|cozinheir\w*|diarias?|freela\w*|funcionari\w*|folha|vale|motoboys?|adiantamento|ferias|rescisao|inss|fgts)\b/],
+  ['aluguel e contas', /\b(aluguel|luz|energia|agua|internet|telefone|condominio|iptu|gas|botijao)\b/],
+  ['taxas e impostos', /\b(taxas?|impostos?|simples|comissao|maquininha|contador\w*|ifood|rappi)\b/],
+  ['marketing', /\b(marketing|anuncios?|panfletos?|instagram|propaganda|divulgacao)\b/],
+  ['manutenção', /\b(manutencao|consertos?|reparos?|geladeira|freezer|fogao|encanador|eletricista)\b/],
+  ['insumos', /\b(carnes?|frangos?|peixes?|arroz|feijao|oleo|verduras?|legumes|hortifruti|feira|bebidas?|refrigerantes?|cerveja\w*|queijos?|farinha|tomates?|batatas?|embalage\w+|mercado|atacad\w+|acougue|insumos?|ingredientes?|paes|pao|leite|ovos?|massas?|molhos?|temperos?|frutas?|cebolas?|alho|gelo|cafe)\b/],
+];
+export const categoria = (desc) => CATEGORIAS.find(([, re]) => re.test(semAcento(desc)))?.[0] ?? 'outros';
 export function normalizarUnidade(u) {
   const achada = UNIDADES.find(([re]) => re.test(semAcento(u || 'un')));
   return achada ? { unidade: achada[1], fator: achada[2] } : { unidade: 'un', fator: 1 };
@@ -62,7 +72,7 @@ function acharDias(n, hoje, futuro = false) {
     (a ? montar(a.length === 2 ? `20${a}` : a, m, d) : ajustarAno(m, d)));
   usar(new RegExp(`\\b(?:dia )?(\\d{1,2}) de (${Object.keys(MES).join('|')})(?: de (\\d{4}))?\\b`, 'g'),
     (_, d, m, a) => (a ? montar(a, MES[m], d) : ajustarAno(MES[m], d)));
-  usar(/\bdia (\d{1,2})\b/g, (_, d) => {
+  usar(/\bdia (\d{1,2})\b(?![.,]\d)/g, (_, d) => {
     const deste = montar(hoje.slice(0, 4), hoje.slice(5, 7), d);
     if (futuro) return valida(deste) && deste >= hoje ? deste : `${somar(fimMes(hoje), 1).slice(0, 8)}${d.padStart(2, '0')}`;
     return valida(deste) && deste <= hoje ? deste : `${mesAnterior(hoje).slice(0, 8)}${d.padStart(2, '0')}`;
@@ -117,12 +127,28 @@ function acharPeriodos(n, hoje) {
     });
   };
   const ano = Number(hoje.slice(0, 4));
+  // "de 1/12 a 15/12", "do dia 1 ao dia 15", "de 1 a 15 de novembro"
+  const nomesMes = Object.keys(MES).join('|');
+  usar(new RegExp(`\\b(?:de |do |entre )?(?:dia |o dia )?(\\d{1,2})(?:\\/(\\d{1,2}))? (?:a|ao|ate|ate o|e)(?: o)?(?: dia)? (\\d{1,2})(?:\\/(\\d{1,2})| de (${nomesMes}))?\\b(?![.,]?\\d)`, 'g'), (_, d1, m1, d2, m2, nome) => {
+    const mesFim = Number(nome ? MES[nome] : m2 ?? m1 ?? hoje.slice(5, 7));
+    const mesIni = Number(m1 ?? mesFim);
+    const anoFim = montar(ano, mesIni, d1) > hoje ? ano - 1 : ano;
+    return { tipo: 'livre', inicio: montar(anoFim, mesIni, d1), fim: montar(mesFim < mesIni ? anoFim + 1 : anoFim, mesFim, d2) };
+  });
   usar(/\b(?:fim|final) de semana( passado| anterior)?\b/g, (_, p) => {
     let sab = somar(hoje, -((diaSemana(hoje) + 1) % 7));
     if (p && somar(sab, 1) >= hoje) sab = somar(sab, -7);
     return { tipo: 'livre', inicio: sab, fim: somar(sab, 1) };
   });
-  usar(/\bultim[oa]s (\d{1,3}) dias\b/g, (_, q) => ({ tipo: 'livre', inicio: somar(hoje, 1 - Math.max(1, q)), fim: hoje }));
+  const NUMEROS = { dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6 };
+  usar(/\bultim[oa]s (\d{1,3}|dois|duas|tres|quatro|cinco|seis) (dias|semanas|meses)\b/g, (_, q, un) => {
+    const qtde = Math.max(1, NUMEROS[q] ?? Number(q));
+    if (un !== 'meses') return { tipo: 'livre', inicio: somar(hoje, 1 - qtde * (un === 'semanas' ? 7 : 1)), fim: hoje };
+    // do mesmo dia do mês, N meses atrás, até hoje; em meses mais curtos vale o último dia
+    const mes = mesAnterior(hoje, qtde);
+    const mesmoDia = `${mes.slice(0, 8)}${hoje.slice(8)}`;
+    return { tipo: 'livre', inicio: somar(mesmoDia > fimMes(mes) ? fimMes(mes) : mesmoDia, 1), fim: hoje };
+  });
   usar(/\bsemana retrasada\b/g, () => semanaDe(hoje, 2));
   usar(/\b(?:semana (?:passada|anterior)|ultima semana)\b/g, () => semanaDe(hoje, 1));
   usar(/\bsemana\b/g, () => semanaDe(hoje));
@@ -152,6 +178,8 @@ function consulta(n, hoje, contexto) {
   const { periodos, resto } = acharPeriodos(n, hoje);
   const canal = CANAIS.find(([re]) => re.test(n))?.[1] ?? null;
   let assunto = null;
+  // só estes assuntos têm comparação entre períodos
+  const herdado = /^(e|compar\w*)\b/.test(n) && ['vendas', 'despesas', 'lucro'].includes(contexto.assunto) ? contexto.assunto : 'vendas';
   if (/\bmeta\b/.test(n)) assunto = 'meta';
   else if (/\b(previsao|projecao|vou fechar|vamos fechar)\b/.test(n)) assunto = 'meta';
   else if (/\b(contas?|boletos?|venc\w+|pagar)\b/.test(n)) assunto = 'contas';
@@ -160,15 +188,16 @@ function consulta(n, hoje, contexto) {
     || /^(ainda )?(tem|temos) /.test(n)) assunto = 'estoque';
   else if (/\b(lucr\w+|sobrou|resultado|prejuizo|margem)\b/.test(n)) assunto = 'lucro';
   else if (/\bticket\b|\bpedidos\b/.test(n)) assunto = 'ticket';
-  else if (/\b(melhor|pior|mais forte|mais fraco|mais movimentado)\b.*\bdias?\b|\bdias? (que )?(mais|menos|melhor|pior)\b/.test(n) && !/\bque\b.*\b(semana|mes)\b.*\b(passad|anterior)/.test(n)) assunto = 'melhor_dia';
+  else if (/\b(melhor|pior|mais forte|mais fraco|mais movimentado)\b.*\bdias?\b|\bdias?( da semana)? (que )?(a gente |eu )?(vend\w+ )?(mais|menos|melhor|pior)\b(?! que\b)/.test(n) && !/\bque\b.*\b(semana|mes)\b.*\b(passad|anterior)/.test(n)) assunto = 'melhor_dia';
   else if (/\b(resumo|relatorio|balanco|como (foi|esta|ta|vai|andam?|estao|estamos))\b/.test(n) && !/\bvend/.test(n)) assunto = 'resumo';
   else if (DESPESA.test(n)) assunto = 'despesas';
-  else if (/\b(vend\w*|fatur\w*|caixa|entrou|movimento)\b/.test(n) || canal) assunto = 'vendas';
-  else if (COMPARA.test(n)) assunto = contexto.assunto ?? 'vendas';
+  else if (/\b(vend\w*|fatur\w*|caixa|entrou|movimento|media)\b/.test(n) || canal) assunto = 'vendas';
+  else if (COMPARA.test(n)) assunto = herdado;
   else if (/^e\b/.test(n) && (periodos.length || canal)) assunto = contexto.assunto ?? 'vendas';
   if (!assunto) return null;
 
   const cmd = { tipo: 'consulta', assunto, canal, termo: null, periodo: periodos[0] ?? null, comparar: null, simNao: /\b(mais|melhor|maior)\b.*\bque\b|\b(cresc|aument)/.test(n) && !/^(quanto|compar)/.test(n) };
+  if (assunto === 'vendas' && !cmd.periodo && /\bmedia\b/.test(n)) cmd.periodo = mesDe(hoje);
   if (assunto === 'melhor_dia') {
     if (/\bdias? da semana\b/.test(n)) cmd.periodo = null; // média por dia da semana
     if (/\bpior|\bfraco|\bmenos\b/.test(n)) cmd.termo = 'pior';
@@ -219,6 +248,10 @@ function parte(original, hoje, contexto, dataHerdada) {
   const pergunta = PERGUNTA.test(n);
   if (pergunta) return [consulta(n, hoje, contexto)].filter(Boolean);
 
+  // "vendas de 1 a 15 de novembro": os números são datas, então é pergunta mesmo sem "?"
+  const lidos = acharPeriodos(n, hoje);
+  if (lidos.periodos.some((p) => p.tipo === 'livre') && !acharValores(lidos.resto).length && !/\b(nao abri\w*|fechad\w+)\b/.test(n)) return [consulta(n, hoje, contexto)].filter(Boolean);
+
   // quantidades com unidade (estoque)
   const comUnidade = [...n.matchAll(QTD)];
   const entrada = /\b(cheg(?:ou|aram)|receb(?:i|emos)|comprei|compramos|entrou|entraram|repus)\b/.test(n);
@@ -232,7 +265,7 @@ function parte(original, hoje, contexto, dataHerdada) {
   }
   if (minimo) {
     const q = comUnidade[0] ?? n.match(/(\d+(?:[.,]\d+)?)()/);
-    const item = n.match(/\b(?:minimo (?:de|do|da)|quando(?: (?:o|a|os|as)(?= ))?|se(?: (?:o|a|os|as)(?= ))?|estoque (?:de|do|da))\s*([a-z][a-z ]*?)\s*(?:estiver|ficar|chegar|baixar|tiver|for|e|:|em|abaixo|com|\d|$)/);
+    const item = n.match(/\b(?:minimo (?:de|do|da)|quando(?: (?:o|a|os|as)(?= ))?|se(?: (?:o|a|os|as)(?= ))?|estoque (?:de|do|da))\s*([a-z][a-z ]*?)(?:\s+(?:estiver|ficar|chegar|baixar|tiver|for|e|em|abaixo|com)\b|\s*(?::|\d|$))/);
     if (q && item) {
       const i = n.indexOf(item[1], item.index);
       return [{ tipo: 'estoque', movimento: 'minimo', item: original.slice(i, i + item[1].length).trim(), quantidade: numero(q[1]), unidade: q[2] || null }];
@@ -324,12 +357,18 @@ function parte(original, hoje, contexto, dataHerdada) {
   const canais = CANAIS.flatMap(([re, nome]) => { const m = n.match(re); return m ? [{ i: m.index, f: m.index + m[0].length, nome }] : []; });
   let sobra = semAcento(semValores(valores));
   for (const c of canais) sobra = apagar(sobra, c.i, c.f);
-  sobra = limpar(sobra.replace(/\b(so|total|deu|foi|foram|tivemos|fizemos|fiz|restaurante|pelo|pela|via|feira|ate|agora|mais|pix|cartao|dinheiro)\b/g, ' '));
-  if (!VENDA.test(n) && !corrigir && sobra) return [];
+  sobra = limpar(sobra.replace(/\b(esqueci|esquecemos|anot\w+|lanc\w+|registr\w+|ai|so|total|deu|foi|foram|tivemos|fizemos|fiz|restaurante|pelo|pela|via|dia|ate|agora|mais|pix|cartao|dinheiro)\b/g, ' '));
+  if (!VENDA.test(n) && !corrigir && sobra) {
+    // "feira 810", "diária dos garçons 1.900": nome de gasto conhecido, sem verbo
+    if (valores.length === 1 && !canais.length && categoria(sobra) !== 'outros') {
+      return [{ tipo: 'despesa', data, valor: valores[0].valor, descricao: limpar(semValores(valores).replace(/\b(hoje|total|deu|foi)\b/gi, ' ')), categoria: null, deduzido: true }];
+    }
+    return [];
+  }
 
   // "vendi 30 pizzas" fala de quantidade, não de dinheiro
   const proxima = n.slice(valores[0].f).match(/^\s+([a-z]+)/)?.[1];
-  const conhecidas = /^(hoje|ontem|amanha|anteontem|no|na|nos|nas|em|com|de|do|da|dia|e|pelo|pela|via|ate|so|agora|ao|a|foi|nest\w|domingo|segunda|terca|quarta|quinta|sexta|sabado|ifood|rappi|keeta|delivery|salao|balcao|retirada|total|pix|dinheiro|cartao)$/;
+  const conhecidas = /^(hoje|ontem|amanha|anteontem|no|na|nos|nas|em|com|de|do|da|dia|e|pelo|pela|via|ate|so|agora|ao|a|foi|nest\w|domingo|segunda|terca|quarta|quinta|sexta|sabado|ifood|rappi|keeta|delivery|salao|balcao|almoco|jantar|retirada|total|pix|dinheiro|cartao)$/;
   if (valores.length === 1 && !valores[0].marcado && proxima && !conhecidas.test(proxima)) {
     return [{ tipo: 'falta', texto: `Anoto as vendas em reais. Quanto deu esse total? Por exemplo: *vendi 1.250 hoje*.` }];
   }
